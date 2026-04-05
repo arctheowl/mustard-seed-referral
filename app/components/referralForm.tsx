@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getTicket, insertData } from "../actions";
+import { getSessionTicket, insertData } from "../actions";
 import ProgressBar from "../components/progressBar";
 import { Success, Error } from "./feedback";
 import { PersonalInfo } from "./referralForm/PersonalInfo";
@@ -51,22 +51,10 @@ export default function TicketPage() {
   const [success, setSuccess] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
   const [show, setShow] = useState<boolean>(true);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
-    if (
-      !localStorage.getItem("mustardSeedReferralTicket") ||
-      localStorage.getItem("mustardSeedReferralTicket") === ""
-    ) {
-      getTicket().then((data: any) => {
-        setTicket(data[0].ticket_number);
-        localStorage.setItem(
-          "mustardSeedReferralTicket",
-          data[0].ticket_number
-        );
-      });
-    } else {
-      setTicket(localStorage.getItem("mustardSeedReferralTicket") || "");
-    }
+    getSessionTicket().then((num) => setTicket(num));
   }, []);
 
   useEffect(() => {
@@ -136,18 +124,17 @@ export default function TicketPage() {
     consent,
   ]);
 
-  const handleSubmit = (userInfo: any) => {
-    console.log(
-      insertData(userInfo)
-        .then(() => setSuccess(true))
-        // .then(() => localStorage.removeItem("mustardSeedReferralTicket"))
-        // .then(() => setTicket(""))
-        // .then(() => (window.location.href = "/terms"))
-        .catch((err) => {
-          setError(true);
-          console.log(err);
-        })
-    );
+  const handleSubmit = async (userInfo: any) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await insertData(userInfo);
+      setSuccess(true);
+    } catch {
+      setError(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -217,12 +204,11 @@ export default function TicketPage() {
             <ConsentInfo setConsent={setConsent} />
             <button
               type="button"
-              onClick={() => {
-                handleSubmit(userInfo);
-              }}
-              className="mt-6 w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              onClick={() => handleSubmit(userInfo)}
+              disabled={isSubmitting}
+              className="mt-6 w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
             >
-              Submit
+              {isSubmitting ? "Submitting..." : "Submit"}
             </button>
           </form>
         </div>

@@ -3,7 +3,7 @@
 import FlipClockCountdown from "@leenguyen/react-flip-clock-countdown";
 import "@leenguyen/react-flip-clock-countdown/dist/index.css";
 import { useEffect, useState } from "react";
-import { getCountDownTime } from "../actions";
+import { getCountDownTime, setCountdownCookie } from "../actions";
 import { useRouter } from "next/navigation";
 
 export default function CountDown({ children }: any) {
@@ -19,8 +19,8 @@ export default function CountDown({ children }: any) {
     <FlipClockCountdown
       to={data}
       className="text-black"
-      onComplete={() => {
-        localStorage.setItem("mustardCountDownComplete", "true");
+      onComplete={async () => {
+        await setCountdownCookie();
         router.push("/eligible");
       }}
     >
