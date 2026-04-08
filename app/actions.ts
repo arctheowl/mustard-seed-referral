@@ -29,7 +29,6 @@ export async function insertData(userInfo: any) {
     await sql`INSERT INTO Referral_Information(name, email, second_email, signposted, child_name, child_DOB, parent_names, siblings, address, phone, school_name, school_year, diagnosis, diagnosis_date, medication, professionals, eligibility, interests, interests_blob, communicate_with_others, follow_instructions, visual_support, social_communication, highly_anxious, recognise_emotions, attend_school, self_harm, areas_of_difficulty, daily_skills, additional_support, consent)
 VALUES (${userInfo.name}, ${userInfo.email}, ${userInfo.secondEmail}, ${userInfo.signposted}, ${userInfo.childName}, ${userInfo.childDOB}, ${userInfo.parentNames}, ${userInfo.siblings}, ${userInfo.address}, ${userInfo.phone}, ${userInfo.schoolName}, ${userInfo.schoolYear}, ${userInfo.diagnosis}, ${userInfo.diagnosisDate}, ${userInfo.medication}, ${userInfo.professionals}, ${userInfo.eligibility}, ${userInfo.interests}, ${userInfo.interestsblob}, ${userInfo.communicateWithOthers}, ${userInfo.followInstructions}, ${userInfo.visualSupport}, ${userInfo.socialCommunication}, ${userInfo.highlyAnxious}, ${userInfo.recogniseEmotions}, ${userInfo.attendSchool}, ${userInfo.selfHarm}, ${userInfo.areasOfDifficulty}, ${userInfo.dailySkills}, ${userInfo.additionalSupport}, ${userInfo.consent})
 RETURNING *;`;
-  console.log(data);
   return data;
 }
 
@@ -95,7 +94,6 @@ export async function getTicket() {
 }
 
 export async function insertWaitlist(waitlistInfo: any) {
-  console.log(waitlistInfo);
   if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is not defined");
   }
@@ -104,7 +102,30 @@ export async function insertWaitlist(waitlistInfo: any) {
     await sql`INSERT INTO waitlist(name, email, postcode, child_dob, child_name)
 VALUES (${waitlistInfo.parentName}, ${waitlistInfo.email}, ${waitlistInfo.postalCode}, ${waitlistInfo.childDOB} , ${waitlistInfo.childName})
 RETURNING *;`;
-  console.log(data);
   return data;
 }
-//"Stage 1"
+
+export async function setCountdownCookie() {
+  const { cookies } = await import("next/headers");
+  (await cookies()).set("msar_countdown", "1", {
+    httpOnly: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: 60 * 60 * 24,
+  });
+}
+
+export async function setTicketCookie(ticketNumber: string) {
+  const { cookies } = await import("next/headers");
+  (await cookies()).set("msar_ticket", ticketNumber, {
+    httpOnly: true,
+    sameSite: "strict",
+    path: "/",
+    maxAge: 60 * 60 * 24,
+  });
+}
+
+export async function getSessionTicket(): Promise<string> {
+  const { cookies } = await import("next/headers");
+  return (await cookies()).get("msar_ticket")?.value ?? "";
+}

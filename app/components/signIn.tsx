@@ -15,7 +15,7 @@ export default function SignInPage() {
     });
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (waitlistCheck) {
       const waitlistInfo = {
@@ -24,17 +24,14 @@ export default function SignInPage() {
         postalCode: postalCode,
         parentName: parentName.trim(),
         emailConsent: emailConsent,
+        childName: childName,
       };
-      // Call your API or perform any action with the userInfo
-      console.log(
-        insertWaitlist(waitlistInfo)
-          .then(() => console.log("Success"))
-          .catch((err) => {
-            console.log(err);
-          })
-      );
+      try {
+        await insertWaitlist(waitlistInfo);
+      } catch {
+        // waitlist failure should not block the user from proceeding
+      }
     }
-    // Redirect to the ticket page
     router.push("/ticket");
   };
 
@@ -44,6 +41,7 @@ export default function SignInPage() {
   const [email, setEmail] = useState<string>("");
   const [emailConsent, setEmailConsent] = useState<string>("");
   const [parentName, setParentName] = useState<string>("");
+  const [childName, setChildName] = useState<string>("");
   const [postalCode, setPostalCode] = useState<string>("");
   const [childDOB, setChildDOB] = useState<string>("");
   const [waitlistCheck, setWaitlistCheck] = useState<boolean>(false);
@@ -113,6 +111,24 @@ export default function SignInPage() {
                     required
                     autoComplete="name"
                     onChange={(e) => setParentName(e.target.value)}
+                    className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="childName"
+                  className="block text-sm/6 font-medium text-gray-900"
+                >
+                  Child&apos;s Name
+                </label>
+                <div className="">
+                  <input
+                    id="childName"
+                    name="childName"
+                    type="text"
+                    required
+                    onChange={(e) => setChildName(e.target.value)}
                     className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6"
                   />
                 </div>
